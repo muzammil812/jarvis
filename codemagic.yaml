@@ -7,10 +7,25 @@ workflows:
       java: 17
 
     scripts:
-      - name: Build Android APK
+      - name: Find and Build Android APK
         script: |
+          echo "Searching for Gradle wrapper..."
+          GRADLEW=$(find . -type f -name "gradlew" | head -n 1)
+
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew was not found anywhere in the repository."
+            echo "Repository contents:"
+            find . -maxdepth 3 -type f | sort
+            exit 1
+          fi
+
+          echo "Found Gradle wrapper: $GRADLEW"
+
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cd "$PROJECT_DIR"
+
           chmod +x ./gradlew
           ./gradlew assembleDebug
 
     artifacts:
-      - app/build/outputs/apk/debug/*.apk
+      - "**/app/build/outputs/apk/debug/*.apk"
